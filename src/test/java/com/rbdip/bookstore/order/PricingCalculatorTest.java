@@ -46,6 +46,14 @@ class PricingCalculatorTest {
     }
 
     @Test
+    void combinesLinesBeforeCheckingTheLargeOrderThreshold() {
+        var items = List.of(
+                new PricingCalculator.LineItem(new BigDecimal("600.00"), 1),
+                new PricingCalculator.LineItem(new BigDecimal("401.00"), 1));
+        assertThat(calculator.calculateOrderTotal(items, null, null)).isEqualTo(new BigDecimal("980.98"));
+    }
+
+    @Test
     void emptyOrderWithFixedCouponCostsZero() {
         assertThat(calculator.calculateOrderTotal(List.of(), null, "SAVE10")).isEqualTo(new BigDecimal("0.00"));
     }

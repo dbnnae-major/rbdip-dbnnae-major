@@ -8,11 +8,11 @@ interface CustomerRepository extends JpaRepository<Customer, Long> {
 
     @Modifying
     @Query(value = """
-            INSERT INTO customers (full_name, address, phone)
-            VALUES (:name, :address, :phone)
+            INSERT INTO customers (first_name, last_name, address, phone)
+            VALUES (:first, :last, :address, :phone)
             ON CONFLICT DO NOTHING
             """, nativeQuery = true)
-    void insertIfAbsent(String name, String address, String phone);
+    void insertIfAbsent(String first, String last, String address, String phone);
 
-    Customer findByFullNameAndAddressAndPhone(String name, String address, String phone);
+    Customer findByFirstNameAndLastNameAndAddressAndPhone(String first, String last, String address, String phone);
 }

@@ -7,13 +7,11 @@ import org.springframework.stereotype.Component;
 class OrderWriter {
 
     private final OrderRepository orders;
-    private final OrderItemRepository items;
     private final CustomerRepository customers;
 
-    OrderWriter(OrderRepository orders, OrderItemRepository items, CustomerRepository customers) {
+    OrderWriter(OrderRepository orders, CustomerRepository customers) {
         this.customers = customers;
         this.orders = orders;
-        this.items = items;
     }
 
     Order save(CreateOrderRequest request, List<OrderLine> lines) {
@@ -26,10 +24,8 @@ class OrderWriter {
         String phone = request.customerPhone();
         customers.insertIfAbsent(first, last, address, phone);
         Customer customer = customers.findByFirstNameAndLastNameAndAddressAndPhone(first, last, address, phone);
-        Order order = orders.save(new Order(customer, "new"));
-        for (OrderLine line : lines) {
-            items.save(new OrderItem(order.getId(), line.product(), line.quantity()));
-        }
-        return order;
+        Order order = new Order(customer, "new");
+        lines.forEach(order::addItem);
+        return orders.save(order);
     }
 }

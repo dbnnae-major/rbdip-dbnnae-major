@@ -3,6 +3,7 @@ package com.rbdip.bookstore.order;
 import com.rbdip.bookstore.product.Product;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -18,8 +19,9 @@ public class OrderItem {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "order_id", nullable = false)
-    private Long orderId;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order order;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "product_id")
@@ -32,8 +34,8 @@ public class OrderItem {
         // for JPA
     }
 
-    public OrderItem(Long orderId, Product product, Integer quantity) {
-        this.orderId = orderId;
+    OrderItem(Order order, Product product, Integer quantity) {
+        this.order = order;
         this.product = product;
         this.quantity = quantity;
     }
@@ -43,7 +45,7 @@ public class OrderItem {
     }
 
     public Long getOrderId() {
-        return orderId;
+        return order.getId();
     }
 
     public String getProductName() {
